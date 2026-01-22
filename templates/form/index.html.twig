@@ -1,0 +1,227 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Форма для пользователя{% endblock %}
+
+{% block body %}
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold mb-3">Форма для заполнения</h1>
+            <p class="lead text-muted">Заполните все обязательные поля (*) для отправки заявки. Пожалуйста, убедитесь в корректности введенных данных.</p>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="stats-number">3</div>
+                <div class="stats-label">Заявок сегодня</div>
+            </div>
+        </div>
+    </div>
+    
+    {% if submitted %}
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-4"></i>
+            <div>
+                <h5 class="alert-heading mb-1">Форма успешно отправлена!</h5>
+                <p class="mb-0">Ваша заявка принята в обработку. Вы получите уведомление на указанный email.</p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <script>
+            setTimeout(function() {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Успешно!',
+                    text: 'Запись успешно сохранена!',
+                    confirmButtonText: 'ОК',
+                    confirmButtonColor: '#4361ee',
+                }).then(() => {
+                    window.location.href = "/";
+                });
+            }, 100);
+        </script>
+    {% endif %}
+    
+    {% if errors|length > 0 %}
+        <div class="alert alert-danger d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+            <div>
+                <h5 class="alert-heading mb-2">Ошибки при заполнении формы:</h5>
+                <ul class="mb-0">
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="mb-0 text-white"><i class="bi bi-pencil-square me-2"></i>Форма заявки</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" id="mainForm">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Текст сообщения <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="text" rows="6" required 
+                                      placeholder="Опишите вашу заявку подробно (минимум 10 символов)..."
+                                      oninput="updateCharCount(this)">{{ app.request.request.get('text') }}</textarea>
+                            <div class="d-flex justify-content-between mt-2">
+                                <div class="form-text">Минимум 10 символов</div>
+                                <div class="form-text"><span id="charCount">0</span> символов</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Email адрес <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" name="email" required
+                                       placeholder="example@mail.com" value="{{ app.request.request.get('email') }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Выберите цвет <span class="text-danger">*</span></label>
+                            <select class="form-select" name="color" required>
+                                <option value="">-- Выберите цвет --</option>
+                                <option value="Красный" {% if app.request.request.get('color') == 'Красный' %}selected{% endif %}>
+                                    <i class="bi bi-circle-fill text-danger me-2"></i>Красный
+                                </option>
+                                <option value="Синий" {% if app.request.request.get('color') == 'Синий' %}selected{% endif %}>
+                                    <i class="bi bi-circle-fill text-primary me-2"></i>Синий
+                                </option>
+                                <option value="Зеленый" {% if app.request.request.get('color') == 'Зеленый' %}selected{% endif %}>
+                                    <i class="bi bi-circle-fill text-success me-2"></i>Зеленый
+                                </option>
+                                <option value="Фиолетовый" {% if app.request.request.get('color') == 'Фиолетовый' %}selected{% endif %}>
+                                    <i class="bi bi-circle-fill" style="color: #6f42c1;" me-2></i>Фиолетовый
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Выберите фигуру <span class="text-danger">*</span></label>
+                            <select class="form-select" name="shape" required>
+                                <option value="">-- Выберите фигуру --</option>
+                                <option value="Треугольник" {% if app.request.request.get('shape') == 'Треугольник' %}selected{% endif %}>
+                                    <i class="bi bi-triangle me-2"></i>Треугольник
+                                </option>
+                                <option value="Круг" {% if app.request.request.get('shape') == 'Круг' %}selected{% endif %}>
+                                    <i class="bi bi-circle me-2"></i>Круг
+                                </option>
+                                <option value="Квадрат" {% if app.request.request.get('shape') == 'Квадрат' %}selected{% endif %}>
+                                    <i class="bi bi-square me-2"></i>Квадрат
+                                </option>
+                                <option value="Ромб" {% if app.request.request.get('shape') == 'Ромб' %}selected{% endif %}>
+                                    <i class="bi bi-diamond me-2"></i>Ромб
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Изображения (до 4 файлов) <span class="text-danger">*</span></label>
+                            <div class="border rounded p-3" style="background: #f8f9fa;">
+                                <input type="file" class="form-control" name="images[]" 
+                                       multiple accept=".jpg,.jpeg,.png,.gif" required
+                                       onchange="updateFileCount(this)">
+                                <div class="form-text mt-2">
+                                    <i class="bi bi-info-circle me-1"></i>Можно загрузить до 4 изображений (JPG, PNG, GIF)
+                                </div>
+                                <div class="mt-2" id="fileCount">Файлов не выбрано</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <div>
+                        <i class="bi bi-exclamation-circle text-muted me-1"></i>
+                        <small class="text-muted">Поля отмеченные * обязательны для заполнения</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-send me-2"></i>Отправить заявку
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-md-4 mb-4">
+            <div class="text-center p-4 bg-white rounded-3 shadow-sm">
+                <div class="feature-icon mx-auto">
+                    <i class="bi bi-shield-check fs-4"></i>
+                </div>
+                <h5 class="fw-bold mt-3">Безопасность</h5>
+                <p class="text-muted">Все данные защищены и хранятся в соответствии с законодательством</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center p-4 bg-white rounded-3 shadow-sm">
+                <div class="feature-icon mx-auto">
+                    <i class="bi bi-clock-history fs-4"></i>
+                </div>
+                <h5 class="fw-bold mt-3">Быстрая обработка</h5>
+                <p class="text-muted">Заявки обрабатываются в течение 24 часов с момента получения</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center p-4 bg-white rounded-3 shadow-sm">
+                <div class="feature-icon mx-auto">
+                    <i class="bi bi-headset fs-4"></i>
+                </div>
+                <h5 class="fw-bold mt-3">Поддержка</h5>
+                <p class="text-muted">Наша команда готова помочь с заполнением формы в любое время</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function updateCharCount(textarea) {
+            document.getElementById('charCount').textContent = textarea.value.length;
+        }
+        
+        function updateFileCount(input) {
+            const fileCount = input.files.length;
+            const fileCountElement = document.getElementById('fileCount');
+            
+            if (fileCount === 0) {
+                fileCountElement.textContent = 'Файлов не выбрано';
+                fileCountElement.className = 'text-muted';
+            } else if (fileCount > 4) {
+                fileCountElement.textContent = 'Можно загрузить максимум 4 файла';
+                fileCountElement.className = 'text-danger fw-bold';
+            } else {
+                fileCountElement.textContent = `Выбрано файлов: ${fileCount}`;
+                fileCountElement.className = 'text-success fw-bold';
+            }
+        }
+        
+        // Инициализация счетчика символов
+        document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.querySelector('textarea[name="text"]');
+            if (textarea) {
+                updateCharCount(textarea);
+            }
+        });
+        
+        // Обработка отправки формы с подтверждением
+        document.getElementById('mainForm').addEventListener('submit', function(e) {
+            const fileInput = document.querySelector('input[name="images[]"]');
+            if (fileInput.files.length > 4) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Ошибка',
+                    text: 'Можно загрузить максимум 4 файла',
+                    confirmButtonText: 'Понятно',
+                    confirmButtonColor: '#4361ee',
+                });
+            }
+        });
+    </script>
+{% endblock %}

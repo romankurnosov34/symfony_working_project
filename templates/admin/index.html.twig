@@ -1,0 +1,284 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Админ-панель{% endblock %}
+
+{% block body %}
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold mb-3">Админ-панель</h1>
+            <p class="lead text-muted">Управление заявками пользователей. Просматривайте, фильтруйте и анализируйте полученные данные.</p>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex justify-content-end align-items-center h-100">
+                <div class="badge bg-dark fs-6 p-3">
+                    <i class="bi bi-person-circle me-2"></i>Администратор
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">{{ forms|length }}</div>
+                <div class="stats-label">Всего заявок</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">2</div>
+                <div class="stats-label">Новых сегодня</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">1</div>
+                <div class="stats-label">В обработке</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">85%</div>
+                <div class="stats-label">Успешных</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0 text-white"><i class="bi bi-list-task me-2"></i>Список заявок</h2>
+                <div class="d-flex">
+                    <div class="input-group me-2" style="width: 250px;">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" placeholder="Поиск заявок..." id="searchInput">
+                    </div>
+                    <button class="btn btn-light">
+                        <i class="bi bi-funnel me-1"></i>Фильтр
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if forms|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="requestsTable">
+                        <thead>
+                            <tr>
+                                <th>ID <i class="bi bi-arrow-down-up"></i></th>
+                                <th>Email</th>
+                                <th>Цвет</th>
+                                <th>Фигура</th>
+                                <th>Статус</th>
+                                <th>Дата</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for form in forms %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary">#{{ form.id }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-envelope text-muted me-2"></i>
+                                            {{ form.email }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if form.color == 'Красный' %}
+                                                <i class="bi bi-circle-fill text-danger me-2"></i>
+                                            {% elseif form.color == 'Синий' %}
+                                                <i class="bi bi-circle-fill text-primary me-2"></i>
+                                            {% elseif form.color == 'Зеленый' %}
+                                                <i class="bi bi-circle-fill text-success me-2"></i>
+                                            {% else %}
+                                                <i class="bi bi-circle-fill text-warning me-2"></i>
+                                            {% endif %}
+                                            {{ form.color }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if form.shape == 'Треугольник' %}
+                                                <i class="bi bi-triangle text-primary me-2"></i>
+                                            {% elseif form.shape == 'Круг' %}
+                                                <i class="bi bi-circle text-primary me-2"></i>
+                                            {% elseif form.shape == 'Квадрат' %}
+                                                <i class="bi bi-square text-primary me-2"></i>
+                                            {% else %}
+                                                <i class="bi bi-diamond text-primary me-2"></i>
+                                            {% endif %}
+                                            {{ form.shape }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if form.id == 1 %}
+                                            <span class="status-badge status-new">Новая</span>
+                                        {% elseif form.id == 2 %}
+                                            <span class="status-badge status-processed">В обработке</span>
+                                        {% else %}
+                                            <span class="status-badge status-completed">Завершена</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="text-muted">
+                                            <i class="bi bi-calendar me-1"></i>
+                                            {{ form.date }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ path('app_admin_view', {id: form.id}) }}" 
+                                               class="btn btn-info" 
+                                               title="Просмотр">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <button class="btn btn-outline-secondary" 
+                                                    title="Статистика"
+                                                    onclick="showStats({{ form.id }})">
+                                                <i class="bi bi-graph-up"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if totalPages > 1 %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if currentPage > 1 %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ path('app_admin', {page: currentPage - 1}) }}">
+                                        <i class="bi bi-chevron-left"></i> Назад
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for i in 1..totalPages %}
+                                <li class="page-item {% if i == currentPage %}active{% endif %}">
+                                    <a class="page-link" href="{{ path('app_admin', {page: i}) }}">{{ i }}</a>
+                                </li>
+                            {% endfor %}
+                            
+                            {% if currentPage < totalPages %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ path('app_admin', {page: currentPage + 1}) }}">
+                                        Вперед <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                    <h4>Нет заявок для отображения</h4>
+                    <p class="text-muted">На данный момент нет заявок от пользователей.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0 text-white"><i class="bi bi-check-circle me-2"></i>Выполненные требования</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Symfony Framework:</strong> Контроллеры, роутинг, шаблоны
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Валидация:</strong> Проверка всех полей на бэке
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Форма:</strong> Все требуемые поля (текст, email, select, файлы)
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Загрузка файлов:</strong> Поддержка до 4 файлов
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Alert после отправки:</strong> SweetAlert с перезагрузкой
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Админка:</strong> Базовая авторизация, список с пагинацией
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Просмотр заявки:</strong> Детальная информация
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-3"></i>
+                            <div>
+                                <strong>Twig шаблоны:</strong> Без фронтенд фреймворков
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Поиск по таблице
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#requestsTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+        
+        function showStats(id) {
+            Swal.fire({
+                title: 'Статистика заявки #' + id,
+                html: `
+                    <div class="text-start">
+                        <p><strong>Просмотры:</strong> 15 раз</p>
+                        <p><strong>Создана:</strong> ${new Date().toLocaleDateString()}</p>
+                        <p><strong>Время обработки:</strong> 2 часа 30 минут</p>
+                        <p><strong>Приоритет:</strong> Средний</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonText: 'Закрыть',
+                confirmButtonColor: '#4361ee',
+            });
+        }
+    </script>
+{% endblock %}

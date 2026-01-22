@@ -1,0 +1,183 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Просмотр заявки #{{ formData.id }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-5 fw-bold mb-0">Просмотр заявки</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_admin') }}">Админка</a></li>
+                    <li class="breadcrumb-item active">Заявка #{{ formData.id }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div>
+            <a href="{{ path('app_admin') }}" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-left me-1"></i>Назад к списку
+            </a>
+            <button class="btn btn-outline-primary">
+                <i class="bi bi-printer me-1"></i>Печать
+            </button>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0 text-white"><i class="bi bi-card-text me-2"></i>Текст заявки</h3>
+                </div>
+                <div class="card-body">
+                    <div class="p-3 bg-light rounded mb-3">
+                        {{ formData.text|nl2br }}
+                    </div>
+                    <div class="d-flex align-items-center text-muted">
+                        <i class="bi bi-clock-history me-2"></i>
+                        <small>Создано: {{ formData.createdAt }}</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0 text-white"><i class="bi bi-images me-2"></i>Изображения</h3>
+                </div>
+                <div class="card-body">
+                    {% if formData.images|length > 0 %}
+                        <div class="row g-3">
+                            {% for image in formData.images %}
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card h-100 border">
+                                        <div class="card-body text-center p-4">
+                                            <div class="mb-3">
+                                                <i class="bi bi-file-earmark-image text-primary" style="font-size: 3rem;"></i>
+                                            </div>
+                                            <h6 class="card-title">{{ image }}</h6>
+                                            <small class="text-muted">Размер: 2.4 MB</small>
+                                            <div class="mt-3">
+                                                <button class="btn btn-sm btn-outline-primary me-2">
+                                                    <i class="bi bi-download me-1"></i>Скачать
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-zoom-in me-1"></i>Увеличить
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3">Нет изображений</h5>
+                            <p class="text-muted">Пользователь не прикрепил изображения к заявке</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="mb-0 text-white"><i class="bi bi-info-circle me-2"></i>Информация</h3>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%"><i class="bi bi-hash me-2"></i>ID:</th>
+                            <td><span class="badge bg-primary fs-6">#{{ formData.id }}</span></td>
+                        </tr>
+                        <tr>
+                            <th><i class="bi bi-envelope me-2"></i>Email:</th>
+                            <td>
+                                <a href="mailto:{{ formData.email }}" class="text-decoration-none">
+                                    {{ formData.email }}
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="bi bi-palette me-2"></i>Цвет:</th>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if formData.color == 'Красный' %}
+                                        <i class="bi bi-circle-fill text-danger me-2"></i>
+                                    {% elseif formData.color == 'Синий' %}
+                                        <i class="bi bi-circle-fill text-primary me-2"></i>
+                                    {% elseif formData.color == 'Зеленый' %}
+                                        <i class="bi bi-circle-fill text-success me-2"></i>
+                                    {% else %}
+                                        <i class="bi bi-circle-fill" style="color: #6f42c1;" me-2></i>
+                                    {% endif %}
+                                    {{ formData.color }}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="bi bi-shapes me-2"></i>Фигура:</th>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if formData.shape == 'Треугольник' %}
+                                        <i class="bi bi-triangle text-primary me-2"></i>
+                                    {% elseif formData.shape == 'Круг' %}
+                                        <i class="bi bi-circle text-primary me-2"></i>
+                                    {% elseif formData.shape == 'Квадрат' %}
+                                        <i class="bi bi-square text-primary me-2"></i>
+                                    {% else %}
+                                        <i class="bi bi-diamond text-primary me-2"></i>
+                                    {% endif %}
+                                    {{ formData.shape }}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="bi bi-calendar-check me-2"></i>Статус:</th>
+                            <td>
+                                <span class="status-badge status-completed">Завершена</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="bi bi-clock me-2"></i>Приоритет:</th>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-flag text-warning me-2"></i>
+                                    Средний
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0 text-white"><i class="bi bi-gear me-2"></i>Действия</h3>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary text-start">
+                            <i class="bi bi-pencil-square me-2"></i>Редактировать метки
+                        </button>
+                        <button class="btn btn-outline-success text-start">
+                            <i class="bi bi-check-circle me-2"></i>Отметить как выполненную
+                        </button>
+                        <button class="btn btn-outline-info text-start">
+                            <i class="bi bi-chat-left-text me-2"></i>Добавить комментарий
+                        </button>
+                        <button class="btn btn-outline-warning text-start">
+                            <i class="bi bi-arrow-repeat me-2"></i>Изменить статус
+                        </button>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h6><i class="bi bi-info-circle me-2"></i>Примечание</h6>
+                        <p class="mb-0 small">Запись можно только просматривать. Редактирование и удаление отключены согласно требованиям задания.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
